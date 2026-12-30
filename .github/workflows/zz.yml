@@ -1,0 +1,26 @@
+name: zz
+on: push
+jobs:
+  mac:
+    strategy: { fail-fast: false, matrix: { os: [macos-14, macos-15] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - run: |
+          set +e
+          D=$(hdiutil attach -nomount ram://204800 | tr -d ' \t'); echo "TRY VER $(sw_vers -productName) $(sw_vers -productVersion)"; dd if=/dev/zero of=$D bs=1m count=60 2>/dev/null
+          run() { echo "TRY >>> $*"; "$@" 2>&1 | sed 's/^/TRY |/'; }
+          run iostat; run iostat -d; run iostat -C; run iostat -U; run iostat -I; run iostat -o; run iostat -T; run iostat -w 1 -c 2; run iostat -d -w 1 -c 2; run iostat -n 1; run iostat -dI; run iostat -dC; run iostat -CU; run iostat -dK; run iostat -K; run iostat -oI; run iostat -d ${D#/dev/}; run iostat -w 1 -c 3 -I; run iostat -n 0; run iostat -od; run iostat -TI
+  bsd:
+    strategy: { fail-fast: false, matrix: { rel: ['14.3', '15.0'] } }
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: vmactions/freebsd-vm@v1
+        with:
+          release: ${{ matrix.rel }}
+          usesh: true
+          run: |
+            set +e
+            mdconfig -a -t swap -s 100m; dd if=/dev/zero of=/dev/md0 bs=1m count=60 2>/dev/null
+            echo "TRY VER $(uname -sr)"
+            run() { echo "TRY >>> $*"; "$@" 2>&1 | sed 's/^/TRY |/'; }
+            run iostat; run iostat -d; run iostat -C; run iostat -I; run iostat -o; run iostat -T; run iostat -w 1 -c 2; run iostat -d -w 1 -c 2; run iostat -n 1; run iostat -n 5; run iostat -dI; run iostat -dC; run iostat -K; run iostat -h; run iostat -oI; run iostat -x; run iostat -xI; run iostat -xz; run iostat -xC; run iostat -xT; run iostat -x -w 1 -c 2; run iostat -n 0; run iostat -TC; run iostat -od; run iostat -t scsi; run iostat -tcam

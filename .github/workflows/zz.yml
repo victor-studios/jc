@@ -24,3 +24,4 @@ jobs:
             echo "TRY VER $(uname -sr)"
             run() { echo "TRY >>> $*"; "$@" 2>&1 | sed 's/^/TRY |/'; }
             run iostat; run iostat -d; run iostat -C; run iostat -I; run iostat -o; run iostat -T; run iostat -w 1 -c 2; run iostat -d -w 1 -c 2; run iostat -n 1; run iostat -n 5; run iostat -dI; run iostat -dC; run iostat -K; run iostat -h; run iostat -oI; run iostat -x; run iostat -xI; run iostat -xz; run iostat -xC; run iostat -xT; run iostat -x -w 1 -c 2; run iostat -n 0; run iostat -TC; run iostat -od; run iostat -t scsi; run iostat -tcam
+# again
